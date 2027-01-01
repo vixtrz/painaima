@@ -123,7 +123,7 @@ export function ResultScreen({ result, answers, onReset }: ResultScreenProps) {
       a.click();
       a.remove();
       URL.revokeObjectURL(url);
-      showToast('เซฟรูป 9:16 ลงเครื่องแล้ว');
+      showToast('เซฟรูปพร้อมลงสตอรี่แล้ว');
     } finally {
       setIsExporting(false);
     }

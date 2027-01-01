@@ -1,8 +1,8 @@
 # ไปไหนมา ? (Painaima)
 
-เว็บแอปมือถือสำหรับลองทายใจตัวเองจาก **Google Maps Timeline** — เล่น Trivia 5 ข้อจากข้อมูลการเดินทางทั้งปีของคุณ จัดคาแรกเตอร์นักเดินทาง 1 ใน 8 แบบ และเรนเดอร์การ์ดสรุป **9:16 (1080×1920)** สำหรับเซฟหรือแชร์ลง IG Story
+เว็บแอปมือถือสำหรับลองทายใจตัวเองจาก **Google Maps Timeline** — เล่น Trivia 5 ข้อจากข้อมูลการเดินทางทั้งปีของคุณ จัดคาแรกเตอร์นักเดินทาง 1 ใน 8 แบบ และเรนเดอร์การ์ดสรุปสวยๆ พร้อมเซฟหรือแชร์ลง IG Story
 
-> A 100% client-side mobile web app that turns your exported Google Maps Timeline JSON into a 5-question travel trivia game, assigns one of 8 travel archetypes, and generates a shareable 9:16 IG Story card.
+> A 100% client-side mobile web app that turns your exported Google Maps Timeline JSON into a 5-question travel trivia game, assigns one of 8 travel archetypes, and generates a shareable IG Story recap card.
 
 ## ความเป็นส่วนตัว (100% Client-Side Privacy)
 
