@@ -1,7 +1,9 @@
-import { useRef, useState } from 'react';
+import { useEffect, useMemo, useState } from 'react';
 import { motion, AnimatePresence } from 'framer-motion';
-import { Folder, Lock, OpenNewWindow } from 'iconoir-react';
+import { Folder, Lock, OpenNewWindow, WarningCircle } from 'iconoir-react';
+import { detectInAppBrowser, getCleanShareUrl } from '../lib/inAppBrowser';
 import { CreatorFooter } from './CreatorFooter';
+import { InAppBrowserDialog } from './InAppBrowserDialog';
 
 interface UploadScreenProps {
   onFileSelected: (file: File) => void;
@@ -43,10 +45,17 @@ function AndroidLogoIcon({ className = 'h-4 w-4' }: { className?: string }) {
 const MAX_FILE_BYTES = 350 * 1024 * 1024; // 350 MB safety guard against browser OOM
 
 export function UploadScreen({ onFileSelected, errorMessage }: UploadScreenProps) {
-  const inputRef = useRef<HTMLInputElement | null>(null);
   const [platform, setPlatform] = useState<'ios' | 'android'>('ios');
   const [isDragging, setIsDragging] = useState(false);
   const [localError, setLocalError] = useState<string | null>(null);
+  const inAppInfo = useMemo(() => detectInAppBrowser(), []);
+  const [showInAppDialog, setShowInAppDialog] = useState(() => inAppInfo.isInApp);
+
+  useEffect(() => {
+    if (!inAppInfo.isInApp && window.location.search.includes('openExternalBrowser=')) {
+      window.history.replaceState(null, '', getCleanShareUrl(window.location.href));
+    }
+  }, [inAppInfo.isInApp]);
 
   const handleFiles = (files: FileList | null) => {
     const file = files?.[0];
@@ -99,6 +108,21 @@ export function UploadScreen({ onFileSelected, errorMessage }: UploadScreenProps
         </p>
       </header>
 
+      {/* Dismissible In-App Browser Helper Banner */}
+      {inAppInfo.isInApp && !showInAppDialog && (
+        <button
+          type="button"
+          onClick={() => setShowInAppDialog(true)}
+          className="mb-3.5 flex w-full cursor-pointer items-center justify-center gap-2 rounded-[14px] border border-[#B84A32]/20 bg-[#FDF0EC] px-3.5 py-2.5 text-center text-[13px] font-medium leading-[1.45] text-[#B84A32] transition-colors hover:bg-[#FCE6DE]"
+        >
+          <WarningCircle className="h-4 w-4 shrink-0" strokeWidth={1.9} />
+          <span>
+            กำลังเปิดใน {inAppInfo.appLabel} · ถ้าเลือกไฟล์ไม่ได้ แตะเพื่อเปิดใน{' '}
+            {inAppInfo.os === 'ios' ? 'Safari' : 'Chrome'}
+          </span>
+        </button>
+      )}
+
       {/* Main Focal Upload Card */}
       <section
         onDragOver={(e) => {
@@ -131,26 +155,21 @@ export function UploadScreen({ onFileSelected, errorMessage }: UploadScreenProps
           <span className="font-medium text-[#1C1917]">location-history.json</span> (iOS)
         </p>
 
-        <input
-          ref={inputRef}
-          type="file"
-          accept=".json,application/json"
-          className="hidden"
-          onChange={(e) => {
-            handleFiles(e.target.files);
-            e.target.value = '';
-          }}
-        />
-
-        <motion.button
-          type="button"
+        <motion.label
           whileTap={{ scale: 0.98 }}
-          onClick={() => inputRef.current?.click()}
-          className="mt-5 inline-flex h-12 w-full cursor-pointer items-center justify-center gap-2 rounded-full bg-[#1C1917] px-6 text-[16px] font-semibold text-white transition-colors hover:bg-[#2F2A27]"
+          className="mt-5 inline-flex h-12 w-full cursor-pointer items-center justify-center gap-2 rounded-full bg-[#1C1917] px-6 text-[16px] font-semibold text-white transition-colors hover:bg-[#2F2A27] focus-within:ring-2 focus-within:ring-[#B84A32]/40"
         >
+          <input
+            type="file"
+            className="sr-only"
+            onChange={(e) => {
+              handleFiles(e.target.files);
+              e.target.value = '';
+            }}
+          />
           <Folder className="h-5 w-5" strokeWidth={1.7} />
           <span>เลือกไฟล์ .json</span>
-        </motion.button>
+        </motion.label>
 
         <AnimatePresence>
           {displayError && (
@@ -273,6 +292,12 @@ export function UploadScreen({ onFileSelected, errorMessage }: UploadScreenProps
       <div className="mt-auto">
         <CreatorFooter />
       </div>
+
+      <InAppBrowserDialog
+        info={inAppInfo}
+        open={showInAppDialog}
+        onClose={() => setShowInAppDialog(false)}
+      />
     </motion.div>
   );
 }
