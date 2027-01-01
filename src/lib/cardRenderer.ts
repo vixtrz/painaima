@@ -610,13 +610,12 @@ export async function renderShareCard(
   ctx.fillStyle = COLORS.ink;
   ctx.fillText(badgeText, badgeX + badgeW / 2, badgeY + badgeH / 2 + 1);
 
-  // 8. Clean Footer (NO painaima / NO github; ready for prodUrl later)
+  // 8. Clean Footer with Production URL (auto-fit single line)
   ctx.textAlign = 'center';
   ctx.textBaseline = 'middle';
-  ctx.font = `500 24px ${FONT}`;
   ctx.fillStyle = COLORS.muted;
-  const footerText = prodUrl
-    ? `สร้างสรรค์โดย vixtrz x Gemini · ${prodUrl}`
-    : 'สร้างสรรค์โดย vixtrz x Gemini';
+  const resolvedUrl = prodUrl ?? 'https://vixtrz.github.io/painaima/';
+  const footerText = `สร้างสรรค์โดย vixtrz x Gemini · ${resolvedUrl}`;
+  fitTextSingleLine(ctx, footerText, CARD_W - PAD_X * 2, 23, 18, 500);
   ctx.fillText(footerText, CARD_W / 2, 1820);
 }

@@ -14,10 +14,17 @@ export type WorkerOutMessage =
   | { type: 'done'; result: AnalysisResult }
   | { type: 'error'; message: string };
 
+const MAX_FILE_BYTES = 350 * 1024 * 1024; // 350 MB client-side memory guard
+
 self.onmessage = async (event: MessageEvent<WorkerInMessage>) => {
   if (event.data.type !== 'analyze') return;
 
   try {
+    const file = event.data.file;
+    if (file.size > MAX_FILE_BYTES) {
+      throw new Error('ไฟล์ใหญ่เกิน 350 MB ลองเช็กว่าเป็นไฟล์ Timeline.json ของปีเดียวไหม');
+    }
+
     self.postMessage({
       type: 'progress',
       stage: 1,
@@ -25,7 +32,7 @@ self.onmessage = async (event: MessageEvent<WorkerInMessage>) => {
       label: 'อ่านเส้นทางกับระยะทางทั้งปี',
     } satisfies WorkerOutMessage);
 
-    const text = await event.data.file.text();
+    const text = await file.text();
 
     self.postMessage({
       type: 'progress',

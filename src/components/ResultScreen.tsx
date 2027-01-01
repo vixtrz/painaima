@@ -83,7 +83,12 @@ export function ResultScreen({ result, answers, onReset }: ResultScreenProps) {
   useEffect(() => {
     const canvas = canvasRef.current;
     if (!canvas) return;
-    renderShareCard(canvas, { result, answers, hideLocation });
+    renderShareCard(canvas, {
+      result,
+      answers,
+      hideLocation,
+      prodUrl: 'https://vixtrz.github.io/painaima/',
+    });
   }, [result, answers, hideLocation]);
 
   const showToast = (msg: string) => {
@@ -94,7 +99,12 @@ export function ResultScreen({ result, answers, onReset }: ResultScreenProps) {
   const renderAndGetBlob = async (): Promise<Blob | null> => {
     const canvas = canvasRef.current;
     if (!canvas) return null;
-    await renderShareCard(canvas, { result, answers, hideLocation });
+    await renderShareCard(canvas, {
+      result,
+      answers,
+      hideLocation,
+      prodUrl: 'https://vixtrz.github.io/painaima/',
+    });
     return new Promise((resolve) => {
       canvas.toBlob((blob) => resolve(blob), 'image/png', 1);
     });

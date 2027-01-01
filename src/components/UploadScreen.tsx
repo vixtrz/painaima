@@ -40,16 +40,32 @@ function AndroidLogoIcon({ className = 'h-4 w-4' }: { className?: string }) {
   );
 }
 
+const MAX_FILE_BYTES = 350 * 1024 * 1024; // 350 MB safety guard against browser OOM
+
 export function UploadScreen({ onFileSelected, errorMessage }: UploadScreenProps) {
   const inputRef = useRef<HTMLInputElement | null>(null);
   const [platform, setPlatform] = useState<'ios' | 'android'>('ios');
   const [isDragging, setIsDragging] = useState(false);
+  const [localError, setLocalError] = useState<string | null>(null);
 
   const handleFiles = (files: FileList | null) => {
     const file = files?.[0];
     if (!file) return;
+    setLocalError(null);
+    const isJsonName = file.name.toLowerCase().endsWith('.json');
+    const isJsonMime = file.type === 'application/json' || file.type === 'text/json' || file.type === '';
+    if (!isJsonName && !isJsonMime) {
+      setLocalError('รองรับเฉพาะไฟล์ .json จาก Google Maps Timeline เท่านั้น');
+      return;
+    }
+    if (file.size > MAX_FILE_BYTES) {
+      setLocalError('ไฟล์ใหญ่เกิน 350 MB ลองเช็กว่าเป็นไฟล์ Timeline.json ที่ถูกต้องไหม');
+      return;
+    }
     onFileSelected(file);
   };
+
+  const displayError = localError ?? errorMessage;
 
   const steps = platform === 'ios' ? IOS_STEPS : ANDROID_STEPS;
 
@@ -137,7 +153,7 @@ export function UploadScreen({ onFileSelected, errorMessage }: UploadScreenProps
         </motion.button>
 
         <AnimatePresence>
-          {errorMessage && (
+          {displayError && (
             <motion.p
               initial={{ opacity: 0, height: 0 }}
               animate={{ opacity: 1, height: 'auto' }}
@@ -145,7 +161,7 @@ export function UploadScreen({ onFileSelected, errorMessage }: UploadScreenProps
               role="alert"
               className="mt-3.5 rounded-2xl bg-[#FDF0EC] px-4 py-2.5 text-left text-[13px] leading-[1.5] text-[#B84A32]"
             >
-              {errorMessage}
+              {displayError}
             </motion.p>
           )}
         </AnimatePresence>
