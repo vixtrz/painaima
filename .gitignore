@@ -1,0 +1,19 @@
+# Dependencies
+node_modules/
+
+# Build output
+dist/
+*.tsbuildinfo
+
+# Raw source stickers (unprocessed JPEGs)
+raw-stickers/
+
+# Environment & secrets
+.env*
+
+# OS metadata
+.DS_Store
+
+# Personal Google Maps Timeline exports (never commit!)
+Timeline.json
+location-history.json

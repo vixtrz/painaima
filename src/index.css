@@ -1,0 +1,44 @@
+@import "tailwindcss";
+
+@layer base {
+  :root {
+    --bg: #faf7f2;
+    --surface: #ffffff;
+    --sand: #f3efe8;
+    --ink: #1c1917;
+    --muted: #6b655f;
+    --accent: #b84a32;
+    --sage: #2f6f54;
+    --sage-soft: #edf5f0;
+    --border: rgba(28, 25, 23, 0.09);
+  }
+
+  * {
+    box-sizing: border-box;
+    -webkit-tap-highlight-color: transparent;
+  }
+
+  html,
+  body {
+    margin: 0;
+    padding: 0;
+    font-family: "Playpen Sans Thai", sans-serif;
+    background-color: var(--bg);
+    color: var(--ink);
+    min-height: 100dvh;
+  }
+}
+
+.tabular-nums {
+  font-variant-numeric: tabular-nums;
+}
+
+.paper-card {
+  background: var(--surface);
+  border: 1px solid var(--border);
+  box-shadow: 0 4px 20px rgba(28, 25, 23, 0.05);
+}
+
+.sticker-shadow {
+  filter: drop-shadow(0 8px 16px rgba(28, 25, 23, 0.12));
+}
